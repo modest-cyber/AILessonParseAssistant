@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/lesson_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 50MB      # 单个文件最大 50MB
+      max-request-size: 55MB   # 请求整体上限（含 multipart 封装开销）
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted        # 逻辑删除字段
+      logic-delete-value: 1              # 已删除值
+      logic-not-delete-value: 0          # 未删除值
+
+ai:
+  provider:
+    type: mock            # mock | deepseek | tongyi | ollama（预留扩展点）
+  mock:
+    fail-keyword: error   # 文件名包含该关键词则模拟解析失败（用于验证失败分支）
+    fail-rate: 0.0        # 随机失败概率 0~1，默认 0（不随机失败）
+
+file:
+  storage:
+    dir: ./uploads        # 本地存储根目录（相对或绝对路径）

@@ -7,7 +7,7 @@ import com.example.lesson.dto.response.ParseResultVO;
 import com.example.lesson.dto.response.StatusVO;
 import com.example.lesson.service.FileService;
 import com.example.lesson.service.ParseService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,13 +18,18 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+/**
+ * 教案文件相关 REST 接口。所有接口统一前缀 {@code /api/files}。
+ * 依赖（FileService / ParseService）通过 {@code @Autowired} 字段注入。
+ */
 @RestController
 @RequestMapping("/api/files")
-@RequiredArgsConstructor
 public class FileController {
 
-    private final FileService fileService;
-    private final ParseService parseService;
+    @Autowired
+    private FileService fileService;
+    @Autowired
+    private ParseService parseService;
 
     /** 文件上传 */
     @PostMapping("/upload")

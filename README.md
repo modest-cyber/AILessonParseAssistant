@@ -26,6 +26,8 @@
 | AI 解析 | Mock 模式（可替换为 DeepSeek / 通义千问 / Ollama） |
 | 测试 | JUnit 5 + H2 + TestRestTemplate（黑盒测试） |
 
+**依赖注入**：Controller、Service 实现类等 Spring Bean 统一使用 `@Autowired` 字段注入（已在源码中补充类级 / 方法级 JavaDoc 注解）。
+
 ## 3. 启动方式（含数据库初始化说明）
 
 ### 前置条件
@@ -119,7 +121,63 @@ CREATE TABLE lesson_parse_result (
 - **状态机**：`PENDING → PARSING → SUCCESS / FAILED`（`FAILED` 可重试回到 `PARSING`）
 - **唯一约束**：`lesson_parse_result.file_id` 唯一，保证一个文件仅保留一份解析结果
 
+### 字段严格对照（按需求规范）
+
+下表逐字段对照需求规范，确保数据库字段与接口返回严格一致。
+
+**lesson_file（教案文件表）**
+
+| 需求字段 | 数据库列 | 类型 | 说明 |
+|----------|----------|------|------|
+| 文件基础信息 | `id` | BIGINT | 文件ID（主键自增） |
+| 原始文件名 | `original_filename` | VARCHAR(255) | 上传时的原文件名 |
+| 文件类型 | `file_type` | VARCHAR(50) | 扩展名 pdf/doc/docx |
+| 文件大小 | `file_size` | BIGINT | 字节数 |
+| 路径 | `file_path` | VARCHAR(500) | 本地存储相对路径 |
+| 上传人 | `uploader` | VARCHAR(100) | 上传人标识 |
+| 状态 | `status` | VARCHAR(20) | PENDING/PARSING/SUCCESS/FAILED |
+| 创建时间 | `created_at` | DATETIME | 创建时间 |
+| 更新时间 | `updated_at` | DATETIME | 更新时间 |
+| （逻辑删除） | `deleted` | TINYINT | 0-未删 / 1-已删 |
+
+**lesson_parse_result（教案解析结果表）**
+
+| 需求字段 | 数据库列 | 类型 | 说明 |
+|----------|----------|------|------|
+| 关联文件 | `file_id` | BIGINT | 关联 lesson_file.id（唯一） |
+| 教案标题 | `title` | VARCHAR(255) | 教案标题 |
+| 年级学科 | `grade_subject` | VARCHAR(255) | 年级学科 |
+| 教学目标 | `teaching_objectives` | TEXT | 教学目标 |
+| 关键词 | `keywords` | VARCHAR(500) | 关键词（逗号分隔） |
+| 摘要 | `summary` | TEXT | 摘要 |
+| 模型名称 / Mock 标识 | `model_name` | VARCHAR(100) | 模型名称 / Mock 标识 |
+| 解析耗时 | `duration_ms` | BIGINT | 解析耗时（毫秒） |
+| 失败原因 | `fail_reason` | VARCHAR(500) | 失败原因 |
+| 时间字段 | `created_at` / `updated_at` | DATETIME | 创建 / 更新时间 |
+| （逻辑删除） | `deleted` | TINYINT | 0-未删 / 1-已删 |
+
 ## 5. 接口说明
+
+### 接口地址一览（按需求规范）
+
+| 需求 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 文件上传 | POST | `/api/files/upload` | 上传 PDF/DOC/DOCX（≤50MB） |
+| 文件列表 | GET | `/api/files` | 获取文件列表 |
+| 文件详情 | GET | `/api/files/{id}` | 获取单个文件详情 |
+| 文件状态 | GET | `/api/files/{id}/status` | 获取文件处理状态 |
+| AI 辅助解析 | POST | `/api/files/{id}/parse` | 触发解析，状态 PENDING→PARSING→SUCCESS/FAILED |
+| 解析结果查询 | GET | `/api/files/{id}/parse-result` | 未完成返回状态；失败返回原因 |
+
+统一响应格式：
+
+```json
+{ "code": 0, "message": "ok", "data": { ... } }
+```
+
+`code = 0` 表示成功，非 0 表示错误。所有时间字段格式为 `yyyy-MM-dd HH:mm:ss`。
+
+### 5.1 文件上传
 
 统一响应格式：
 

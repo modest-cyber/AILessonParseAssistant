@@ -16,29 +16,37 @@ import com.example.lesson.exception.FileNotFoundException;
 import com.example.lesson.mapper.LessonFileMapper;
 import com.example.lesson.mapper.LessonParseResultMapper;
 import com.example.lesson.service.ParseService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
+/**
+ * AI 解析业务实现类：驱动教案文件的解析状态机并落库解析结果。
+ * 依赖通过 {@code @Autowired} 字段注入；解析能力由 providerFactory 按配置选择。
+ */
 @Service
-@RequiredArgsConstructor
 public class ParseServiceImpl implements ParseService {
 
-    private final LessonFileMapper fileMapper;
-    private final LessonParseResultMapper resultMapper;
-    private final AiParseProviderFactory providerFactory;
-    private final FileStorageConfig storageConfig;
+    @Autowired
+    private LessonFileMapper fileMapper;
+    @Autowired
+    private LessonParseResultMapper resultMapper;
+    @Autowired
+    private AiParseProviderFactory providerFactory;
+    @Autowired
+    private FileStorageConfig storageConfig;
 
     @Value("${ai.provider.type:mock}")
     private String providerType;
 
     /**
+     * 触发一次解析：校验状态 → 置 PARSING → 调用 AI Provider → 写结果 → 置 SUCCESS/FAILED。
      *
-     * @param id
-     * @return
+     * @param id 文件ID
+     * @return 解析后的文件状态
      */
     @Override
     @Transactional

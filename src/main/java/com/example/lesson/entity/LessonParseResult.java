@@ -8,6 +8,11 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * AI 解析结果实体，对应数据表 {@code lesson_parse_result}。
+ * 一个文件(file_id)对应一条解析结果：成功时填充结构化字段，失败时仅写入 failReason。
+ * 使用 {@link com.baomidou.mybatisplus.annotation.TableLogic} 逻辑删除。
+ */
 @Data
 @TableName("lesson_parse_result")
 public class LessonParseResult {

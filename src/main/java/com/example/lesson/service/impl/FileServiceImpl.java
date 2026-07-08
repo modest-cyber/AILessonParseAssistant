@@ -12,7 +12,7 @@ import com.example.lesson.exception.FileNotFoundException;
 import com.example.lesson.exception.FileTooLargeException;
 import com.example.lesson.mapper.LessonFileMapper;
 import com.example.lesson.service.FileService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,15 +24,20 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * 文件业务实现类：负责教案文件的上传落盘与基础信息查询。
+ * 依赖（LessonFileMapper / FileStorageConfig）通过 {@code @Autowired} 字段注入。
+ */
 @Service
-@RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
 
     private static final long MAX_SIZE = 50L * 1024 * 1024; // 50MB
     private static final Set<String> ALLOWED = Set.of("pdf", "doc", "docx");
 
-    private final LessonFileMapper fileMapper;
-    private final FileStorageConfig storageConfig;
+    @Autowired
+    private LessonFileMapper fileMapper;
+    @Autowired
+    private FileStorageConfig storageConfig;
 
     @Override
     public FileDetailVO upload(MultipartFile file, String uploader) {
